@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="http://mytv.local/tizen" version="0.3.37" height="1080" width="1920" viewmodes="fullscreen">
+<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="http://mytv.local/tizen" version="0.3.38" height="1080" width="1920" viewmodes="fullscreen">
   <access origin="*" subdomains="true"></access>
-  <tizen:application id="orgmytvapp.MyTV" package="orgmytvapp" required_version="6.0"/>
+  <tizen:application id="orgmytvapp.MyTV" package="orgmytvapp" required_version="2.3"/>
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
   <icon src="otv-icon.png"/>

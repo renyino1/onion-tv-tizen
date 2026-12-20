@@ -191,7 +191,9 @@
   }
 
   function applyTheme(theme) {
-    appTheme = theme === 'night' ? 'night' : 'day';
+    appTheme = window.MyTvLegacy && window.MyTvLegacy.isLegacy
+      ? 'day'
+      : (theme === 'night' ? 'night' : 'day');
     document.documentElement.setAttribute('data-theme', appTheme);
     document.documentElement.style.colorScheme = appTheme === 'night' ? 'dark' : 'light';
     $$('[data-theme-choice]').forEach(function (button) {
@@ -2664,7 +2666,7 @@
     var start = input.selectionStart;
     var end = input.selectionEnd;
     if (start == null || end == null || start !== end) return false;
-    var forward = event.key === 'ArrowRight';
+    var forward = eventKey(event) === 'ArrowRight';
     if (!forward && start !== 0) return false;
     if (forward && start !== input.value.length) return false;
     var header = visibleFocusables($('.home-bar'));
@@ -3929,12 +3931,35 @@
     else render();
   }
 
+  function eventKey(event) {
+    if (event.key && event.key !== 'Unidentified') return event.key;
+    return ({
+      8: 'Backspace',
+      13: 'Enter',
+      19: 'MediaPause',
+      27: 'Escape',
+      37: 'ArrowLeft',
+      38: 'ArrowUp',
+      39: 'ArrowRight',
+      40: 'ArrowDown',
+      412: 'MediaRewind',
+      413: 'MediaStop',
+      415: 'MediaPlay',
+      417: 'MediaFastForward',
+      10009: 'BrowserBack',
+      10182: 'Exit',
+      10252: 'MediaPlayPause'
+    })[event.keyCode] || '';
+  }
+
   function isRemoteBack(event) {
-    return event.key === 'Escape' || event.key === 'XF86Back' || event.key === 'BrowserBack' || event.keyCode === 10009;
+    var key = eventKey(event);
+    return key === 'Escape' || key === 'XF86Back' || key === 'BrowserBack' || event.keyCode === 10009;
   }
 
   function isRemoteExit(event) {
-    return event.key === 'Exit' || event.key === 'XF86Exit' || event.keyCode === 10182;
+    var key = eventKey(event);
+    return key === 'Exit' || key === 'XF86Exit' || event.keyCode === 10182;
   }
 
   // config.xml enables hwkey-event, so the page receives Back and the platform will not leave on its own.
@@ -4091,7 +4116,7 @@
   // Backspace deletes characters in a field. Remote Back is a separate key.
   // Up and down leave a text field so the remote can reach the surrounding buttons.
   function isMediaKey(event) {
-    var key = event.key;
+    var key = eventKey(event);
     var code = event.keyCode;
     if (key === 'MediaPlay' || code === 415) return 'play';
     if (key === 'MediaPause' || code === 19) return 'pause';
@@ -4103,7 +4128,8 @@
   }
 
   function remoteArrow(event) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(event.key) !== -1) return event.key;
+    var key = eventKey(event);
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(key) !== -1) return key;
     return ({ 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' })[event.keyCode] || '';
   }
 
@@ -4113,10 +4139,11 @@
     var before = input.value.slice(0, input.selectionStart);
     var after = input.value.slice(input.selectionEnd);
     var direction = 0;
-    if (event.key === 'ArrowUp' && before.indexOf('\n') === -1) direction = -1;
-    if (event.key === 'ArrowDown' && after.indexOf('\n') === -1) direction = 1;
-    if (event.key === 'ArrowLeft' && input.selectionStart === 0) direction = -1;
-    if (event.key === 'ArrowRight' && input.selectionEnd === input.value.length) direction = 1;
+    var key = eventKey(event);
+    if (key === 'ArrowUp' && before.indexOf('\n') === -1) direction = -1;
+    if (key === 'ArrowDown' && after.indexOf('\n') === -1) direction = 1;
+    if (key === 'ArrowLeft' && input.selectionStart === 0) direction = -1;
+    if (key === 'ArrowRight' && input.selectionEnd === input.value.length) direction = 1;
     if (!direction) return false;
     var controls = visibleFocusables($('#view-settings'));
     var index = controls.indexOf(input);
@@ -4127,6 +4154,7 @@
   }
 
   function onKeyDown(event) {
+    var key = eventKey(event);
     if (startupSplashActive) {
       event.preventDefault();
       event.stopPropagation();
@@ -4144,7 +4172,7 @@
       handleBack();
       return;
     }
-    if (event.key === 'Backspace') {
+    if (key === 'Backspace') {
       if (isTextEntry(document.activeElement)) return;
       if (sameBackPress(event)) return;
       handleBack();
@@ -4152,11 +4180,11 @@
     }
     var editing = isTextEntry(document.activeElement);
     var arrow = remoteArrow(event);
-    if (editing && document.activeElement.id === 'encrypted-types' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(event.key) !== -1) {
+    if (editing && document.activeElement.id === 'encrypted-types' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(key) !== -1) {
       if (leaveEncryptedTypesTextarea(event)) event.preventDefault();
       return;
     }
-    if (editing && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    if (editing && (key === 'ArrowLeft' || key === 'ArrowRight')) {
       if (leaveSearchField(event)) return;
       return;
     }
@@ -4219,7 +4247,7 @@
       togglePlayback();
       return;
     }
-    if (event.key === 'Enter' || event.keyCode === 13) {
+    if (key === 'Enter' || event.keyCode === 13) {
       var active = document.activeElement;
       if (currentPage().name === 'player') {
         event.preventDefault();
@@ -4338,9 +4366,10 @@
     });
     document.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('keyup', function (event) {
+      var key = eventKey(event);
       var arrow = remoteArrow(event);
       if (arrow === 'ArrowLeft' || arrow === 'ArrowRight') stopSeekHold();
-      if (isRemoteBack(event) || isRemoteExit(event) || event.key === 'Backspace') {
+      if (isRemoteBack(event) || isRemoteExit(event) || key === 'Backspace') {
         event.preventDefault();
         releaseBackHold();
       }

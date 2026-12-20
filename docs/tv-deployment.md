@@ -1,6 +1,6 @@
 # 电视打包与安装
 
-目标运行环境：Samsung Tizen 6.0 TV Web App  
+目标运行环境：Samsung Tizen TV Web App（最低版本声明为 2.3；旧型号需实机验证）
 应用 ID：`orgmytvapp.MyTV`  
 输出包：`/tmp/MyTV.wgt`
 
@@ -20,6 +20,8 @@ wc -c /tmp/MyTV.wgt
 ```
 
 打包需要 OpenSSL，以及带 `lxml` 的 `/usr/bin/python3`。打包脚本会读取本地签名材料，不会显示密码。
+
+Windows 上也可用 Tizen Studio 的 TV 工具链构建。项目清单为 Tizen 2.3；旧版 WebKit 会加载 `src/legacy-compat.js` 和 `src/styles-tizen-legacy.css`，其中 CSS 文件由 `python3 tools/build_legacy_css.py` 从主样式表生成。更新 `src/styles.css` 后需重新生成并提交该文件。
 
 公开发布的 WGT 若要排除本地私人背景图，运行 `MYTV_OMIT_PRIVATE_SPLASH=1 bash tools/pack_mytv.sh`。
 
@@ -47,6 +49,6 @@ cmp /tmp/tv-index.html index.html && echo html_ok
 "${SDB[@]}" -s "${TV_IP}:26101" shell 0 was_execute orgmytvapp.MyTV
 ```
 
-把 `TV_IP` 改为电视的开发 IP，把 `SDB_BIN` 改为本机 SDB 工具路径。目标电视需要开启开发者模式并允许这台电脑连接。
+把 `TV_IP` 改为电视的开发 IP，把 `SDB_BIN` 改为本机 SDB 工具路径。目标电视需要开启开发者模式并允许这台电脑连接。Tizen 2.x 设备上的安装、旧 WebKit 界面和 AVPlay 播放需要逐台实机核对；最低版本声明不代表每种固件都已验证。
 
 仅重装 WGT 不一定会刷新电视桌面缓存中的应用图标。图标缓存更新说明见 [`launcher-and-splash.md`](launcher-and-splash.md)。

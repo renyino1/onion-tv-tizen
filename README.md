@@ -1,6 +1,6 @@
 # 洋葱影院 for Samsung Tizen
 
-Samsung Tizen 6.0 电视端影视应用的开发文档入口。目标设备为 `QA65QX2AAJXXZ`。
+Samsung Tizen 电视端影视应用的开发文档入口。应用声明最低 Tizen 2.3，并为旧版 WebKit 提供兼容层；旧型号仍需在实机验证。原目标设备为 `QA65QX2AAJXXZ`。
 
 当前仓库包含 Tizen Web App 工程壳、片源管理和苹果 CMS `provide/vod` JSON 浏览。一行订阅一个焦点。CMS JSON 片源的确认键先打开浏览。可以读取订阅地址或粘贴 JSON。本地保存订阅元数据和站点展示字段，不保存影片列表和播放地址。离开播放页时另记一条续播进度，键是 `mytv.progress.v1`，不存播放地址。桌面浏览器已核对「电影天堂」的分类、搜索、详情、返回，以及离开播放页才写入进度。播放页在电视上调用 AVPlay；桌面浏览器不能播放 m3u8。目标电视已安装并能出画。续播跳转还没有在电视画面上核对。
 
@@ -39,7 +39,7 @@ Samsung Tizen 6.0 电视端影视应用的开发文档入口。目标设备为 `
 
 ## 当前状态
 
-- 目标运行时：Samsung Tizen 6.0 TV Web App。
+- 目标运行时：Samsung Tizen TV Web App；最低版本声明为 Tizen 2.3。旧版 Tizen 使用 XHR、URL、CSS 变量和布局兼容路径，尚未在所有旧型号电视验证。
 - 工程入口：`config.xml`、`index.html`。
 - 启动页展示 OTV 标识和欢迎文案，默认倒计时 10 秒；按任意遥控器按键可立即跳过。个人背景图可放在本地 `assets/heart-bg.jpg`，该文件不会提交到公开仓库；未提供时使用纯色背景。
 - UI 与焦点样式：`src/styles.css`。
@@ -59,6 +59,7 @@ Samsung Tizen 6.0 电视端影视应用的开发文档入口。目标设备为 `
 - 片源管理中的「更新订阅」重新读取订阅地址，更新本机保存的片源/站点配置；影片列表与影片数量另行加载。粘贴 JSON 导入的片源没有订阅地址，不能更新。
 - 电视读片源前，如片源设置为转发，在项目目录手动启动 `python3 tools/cms_relay.py`。它监听 `0.0.0.0:8765`；电视端需填写运行服务电脑的局域网地址。按 Control-C 停止。电脑休眠或进程停止后，转发请求会失败。
 - 本机看页面：`python3 tools/dev_server.py`，打开 `http://127.0.0.1:8766/`。不要和转发同时占用 8765。
+- 修改 `src/styles.css` 后运行 `python3 tools/build_legacy_css.py`，同步生成旧版 Tizen 使用的静态 CSS。
 
 签名后的 `.wgt` 可安装到配置了 SDB 的 Tizen 电视。
 

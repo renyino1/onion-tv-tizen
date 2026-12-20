@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SIGNING = Path(__file__).resolve().parent
 STAGE = Path("/tmp/mytv-wgt")
 OUT = Path("/tmp/MyTV.wgt")
-FILES = ["config.xml", "icon.png", "otv-icon.png", "index.html", "src/app.js", "src/cms.js", "src/initial-data.js", "src/styles.css"]
+FILES = ["config.xml", "icon.png", "otv-icon.png", "index.html", "src/app.js", "src/cms.js", "src/initial-data.js", "src/styles.css", "src/legacy-compat.js", "src/styles-tizen-legacy.css"]
 
 def b64(data):
     return base64.b64encode(data).decode()

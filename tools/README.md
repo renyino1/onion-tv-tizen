@@ -46,6 +46,9 @@ http://127.0.0.1:8766/tools/export-local-data.html
 
 ## 打包并安装到电视
 
+修改 `src/styles.css` 后，先运行 `python3 tools/build_legacy_css.py` 生成旧版 Tizen 使用的静态样式；检查生成文件可运行 `python3 tools/build_legacy_css.py --check`。
+旧版浏览器兼容层的本地冒烟测试可运行 `node tools/test_legacy_compat.js`。
+
 打包：
 
 ```bash

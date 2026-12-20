@@ -2,13 +2,13 @@
 
 - 文档状态：首版开发进行中（2026-12-17 续播改为离开播放页时记录）
 - 目标设备：Samsung `QA65QX2AAJXXZ`
-- 目标系统：Tizen 6.0
+- 目标系统：最低 Tizen 2.3；旧版 WebKit 兼容路径新增后尚待目标设备复测
 - 应用类型：Samsung Smart TV Web Application（打包为 `.wgt`）
 - 当前阶段：片源管理和苹果 CMS JSON 浏览已在桌面浏览器核对；目标电视已安装并能出画。续播已写入应用，电视画面上的续播还没有复核
 
 ## 1. 产品目标
 
-开发一个在 Samsung Tizen 6.0 电视上运行、可用电视遥控器完整操作的影视应用。用户可以导入自己准备的 TVBox/CMS 订阅，浏览站点内容、搜索影片、选择线路和剧集，并通过电视播放器播放。
+开发一个在 Samsung Tizen 电视上运行、可用电视遥控器操作的影视应用。用户可以导入自己准备的 TVBox/CMS 订阅，浏览站点内容、搜索影片、选择线路和剧集，并通过电视播放器播放。旧版 Tizen 的网络 API 和 CSS 由兼容层补齐；具体型号仍需实机验证。
 
 用户提供的截图只借鉴站点名称、类型徽标和当前项背景。片源页布局以第 6 节为准：一行订阅一个焦点，不照搬截图里的多列后台密度。截图不代表这些站点已配置、可访问或由应用提供。启动页使用用户提供的家庭照片，显示 OTV 标识与欢迎文案，10 秒后自动进入，任意遥控器按键可跳过。
 
@@ -23,7 +23,7 @@
 5. **默认直连片源，按需增加局域网网关。** `config.xml` 的外网访问声明不代替 CORS。阶段 0 用目标电视请求真实订阅；若跨域、证书或网络失败，电视首路径改为粘贴或局域网导入。网关仍不提前实现。
 6. **本地保存轻量用户状态。** 当前保存订阅元数据、站点展示字段和启用状态，以及离开播放页时的续播进度。不保存影片列表、播放地址、spider、jar 或其他大块。收藏还没有做。不假设 MyDouyin 账号、历史或伴侣同步可用于 Tizen。
 
-Samsung 文档列出了电视应用的遥控器按键事件；Tizen 6.0 的 Web 引擎规格包含 HTML5 video 和 Fetch。Samsung 建议对更完整的电视播放能力使用 AVPlay。[遥控器指南](https://developer.samsung.com/smarttv/develop/guides/user-interaction/remote-control.html)、[Web 引擎规格](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html)、[AVPlay 播放指南](https://developer.samsung.com/smarttv/develop/guides/multimedia/media-playback/using-avplay.html)
+Samsung 文档列出了电视应用的遥控器按键事件和 AVPlay 播放能力。旧版 WebKit 依赖 XHR/URL polyfill 和静态 CSS 回退，不假设其实现 Fetch 或 CSS Grid。[遥控器指南](https://developer.samsung.com/smarttv/develop/guides/user-interaction/remote-control.html)、[Web 引擎规格](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html)、[AVPlay 播放指南](https://developer.samsung.com/smarttv/develop/guides/multimedia/media-playback/using-avplay.html)
 
 ## 3. MyDouyin 对接范围
 
@@ -63,7 +63,7 @@ flowchart LR
 - 使用 Samsung Tizen Studio 的 TV 工具链构建、签名 `.wgt`，先在 Tizen 6.0 模拟器检查，再部署到目标电视实机。
 - 网络权限、应用 ID、启动页面和分辨率按 Tizen TV Web App 配置。应用画布按 1920×1080 布局，并留出安全区。打包前确认 `screen.size.normal` 这类移动端特性不会过滤电视安装。
 
-Samsung 的规格表将 Tizen 6.0 对应到 Chromium M76；首版样式和脚本避免依赖更新版本才加入的能力，并在目标电视确认实际表现。[Samsung Web 引擎规格](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html)
+Samsung 不同 Tizen 版本使用不同 Web 引擎；旧型号的界面和播放器行为必须在实机确认。[Samsung Web 引擎规格](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html)
 
 ### 4.2 应用核心
 
@@ -221,7 +221,7 @@ mytv/
 - 收集用户实际准备使用的 TVBox/CMS JSON/XML 样例（脱敏后）。
 - 明确首批订阅里使用的站点类型、搜索方式、播放地址和请求头要求。
 - 门槛：在 `QA65QX2AAJXXZ` 上请求至少一条真实订阅，并记录成功，或记录跨域、证书、超时等失败原因。这个结果决定订阅 URL 直连是否仍是电视上的首路径。
-- 使用 Tizen 6.0 模拟器和目标电视验证安装启动、遥控器焦点和 AVPlay 起播。
+- 使用相应版本的 Tizen TV 工具链和目标电视验证安装启动、遥控器焦点和 AVPlay 起播。
 - 输出兼容矩阵，记录每类来源的导入、搜索和播放结果。
 
 ### 阶段 1：Tizen 应用壳与片源管理
@@ -257,7 +257,7 @@ mytv/
 
 首版可交付需满足以下手动验收项：
 
-- 能通过 Tizen 6.0 工具链构建并在目标电视安装启动。
+- 能通过目标设备对应的 Tizen TV 工具链构建，并在实机安装启动。
 - 不使用鼠标也能完成页面导航、片源添加/删除、搜索、详情进入、选集、播放和退出。
 - 可导入至少一份经过确认的 TVBox/CMS 配置；错误配置给出可读提示，不覆盖已有有效配置。
 - 至少有一类实际片源能完成“导入 → 搜索/浏览 → 详情 → 选集 → AVPlay 播放 → 返回续播”。
